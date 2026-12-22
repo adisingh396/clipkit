@@ -8,7 +8,9 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any, AsyncIterator, Iterable
-from urllib.parse import quote_plus, urlparse, parse_qs
+from urllib.parse import quote_plus
+
+from .urls import video_id_from_url
 
 
 YOUTUBE_HOME = "https://www.youtube.com"
@@ -101,20 +103,6 @@ def frames_output_to_json(output: FrameOutput) -> dict[str, Any]:
         "page_screenshot": output.page_screenshot,
         "frames": [asdict(frame) for frame in output.frames],
     }
-
-
-def video_id_from_url(url: str) -> str | None:
-    parsed = urlparse(url)
-    host = parsed.netloc.lower()
-    if host.endswith("youtu.be"):
-        return parsed.path.strip("/") or None
-    if "youtube.com" in host:
-        if parsed.path == "/watch":
-            return parse_qs(parsed.query).get("v", [None])[0]
-        if parsed.path.startswith("/shorts/") or parsed.path.startswith("/embed/"):
-            parts = [part for part in parsed.path.split("/") if part]
-            return parts[1] if len(parts) > 1 else None
-    return None
 
 
 def normalize_youtube_url(url: str) -> str:

@@ -6,7 +6,7 @@ import shutil
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Iterable
-from urllib.parse import parse_qs, urlparse
+from .urls import video_id_from_url as parse_video_id
 
 
 @dataclass(frozen=True)
@@ -25,18 +25,7 @@ class TranscriptOutput:
 
 
 def video_id_from_url(url: str) -> str:
-    parsed = urlparse(url)
-    host = parsed.netloc.lower()
-    if host.endswith("youtu.be"):
-        video_id = parsed.path.strip("/")
-    elif "youtube.com" in host and parsed.path == "/watch":
-        video_id = parse_qs(parsed.query).get("v", [""])[0]
-    elif "youtube.com" in host and (parsed.path.startswith("/shorts/") or parsed.path.startswith("/embed/")):
-        parts = [part for part in parsed.path.split("/") if part]
-        video_id = parts[1] if len(parts) > 1 else ""
-    else:
-        video_id = ""
-
+    video_id = parse_video_id(url)
     if not video_id:
         raise ValueError(f"Could not parse YouTube video id from: {url}")
     return video_id
